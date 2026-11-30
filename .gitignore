@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+alert.mp3
+*.pt
+.ipynb_checkpoints/
+runs/
