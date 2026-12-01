@@ -1,4 +1,7 @@
+streamlit
 ultralytics
-gradio
-gTTS
 huggingface_hub
+gTTS
+opencv-python-headless
+numpy
+pillow
