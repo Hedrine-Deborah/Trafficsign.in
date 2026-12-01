@@ -1,22 +1,26 @@
-"""Traffic Sign Detection for Smart Transportation.
+"""Traffic Sign Detection for Smart Transportation (Streamlit version)."""
+import io
 
-Upload a road image. A pretrained YOLOv8 model finds the traffic signs,
-and the app shows a text alert and plays a voice alert for the driver.
-"""
-import tempfile
-
-import gradio as gr
+import numpy as np
+import streamlit as st
 from gtts import gTTS
 from huggingface_hub import hf_hub_download
+from PIL import Image
 from ultralytics import YOLO
 
-# Pretrained model by Nughm3 on Hugging Face (21 sign classes).
-# It is downloaded on the first run and cached afterwards.
+st.set_page_config(page_title="Traffic Sign Detection", page_icon="🚦")
+
 MODEL_REPO = "Nughm3/yolov8-traffic-signs"
 MODEL_FILE = "traffic-signs.pt"
-model = YOLO(hf_hub_download(MODEL_REPO, MODEL_FILE))
 
-# Alert message for each sign (keys are the cleaned model labels).
+
+@st.cache_resource
+def load_model():
+    return YOLO(hf_hub_download(MODEL_REPO, MODEL_FILE))
+
+
+model = load_model()
+
 custom = {
     "stop": "Stop sign ahead, stop the vehicle",
     "u turn": "U turn ahead",
@@ -35,34 +39,36 @@ for s in [20, 30, 40, 50, 60, 70, 80, 90, 100, 120]:
 
 
 def make_alert(name):
-    """Turn a model label such as 'no_waiting' into a driver message."""
     clean = name.replace("_", " ").replace("-", " ").lower()
     return custom.get(clean, clean + " ahead")
 
 
-def detect(img, conf):
-    """Run detection and return the annotated image, alert text and audio."""
-    r = model.predict(img[:, :, ::-1], conf=conf, imgsz=640)[0]
+st.title("🚦 Traffic Sign Detection for Smart Transportation")
+st.write("Upload a road image. The app detects traffic signs and gives a text and voice alert.")
+
+conf = st.slider("Confidence threshold", 0.1, 0.9, 0.4)
+file = st.file_uploader("Upload road image", type=["jpg", "jpeg", "png"])
+
+if file is not None:
+    img = np.array(Image.open(file).convert("RGB"))
+    with st.spinner("Detecting signs..."):
+        r = model.predict(img[:, :, ::-1], conf=conf, imgsz=640)[0]
+    annotated = r.plot()[:, :, ::-1]
+
     msgs = []
     for b in r.boxes:
         m = make_alert(r.names[int(b.cls)])
-        if m not in msgs:  # show each message once
+        if m not in msgs:
             msgs.append(m)
     text = ". ".join(msgs) if msgs else "No signs detected"
-    audio_path = tempfile.NamedTemporaryFile(suffix=".mp3", delete=False).name
-    gTTS(text=text, lang="en").save(audio_path)
-    return r.plot()[:, :, ::-1], text, audio_path
 
+    st.image(annotated, caption="Detected signs", use_container_width=True)
+    st.subheader("Driver alerts")
+    st.success(text)
 
-demo = gr.Interface(
-    detect,
-    [gr.Image(type="numpy", label="Upload road image"),
-     gr.Slider(0.1, 0.9, value=0.4, label="Confidence threshold")],
-    [gr.Image(label="Detected signs"),
-     gr.Textbox(label="Driver alerts"),
-     gr.Audio(label="Voice alert", autoplay=True)],
-    title="Traffic Sign Detection for Smart Transportation",
-)
-
-if __name__ == "__main__":
-    demo.launch()
+    try:
+        buf = io.BytesIO()
+        gTTS(text=text, lang="en").write_to_fp(buf)
+        st.audio(buf.getvalue(), format="audio/mp3")
+    except Exception:
+        st.info("Voice alert unavailable right now.")
