@@ -6,6 +6,12 @@ Upload a road image, set a confidence threshold, and the app draws a box around 
 
 > **Note:** the detection model is **pretrained** by another developer (see Credits). It was not trained by me. My work is the web interface, the alert logic, the voice output and the testing.
 
+## Live Demo
+
+Try the app here: **[Open Traffic Sign Detection App](https://trafficsignin-r2cq934bq3rxk4b9fwetyq.streamlit.app/)**
+
+> The app may take a few seconds to wake up if it has been idle.
+
 ## Features
 
 - Image upload with a confidence slider (0.1 to 0.9)
@@ -20,9 +26,9 @@ Upload a road image, set a confidence threshold, and the app draws a box around 
 | Python | All the code |
 | [Ultralytics YOLOv8](https://docs.ultralytics.com) | Loads the model and runs detection |
 | [Nughm3/yolov8-traffic-signs](https://huggingface.co/Nughm3/yolov8-traffic-signs) | Pretrained model, 21 sign classes |
-| [Gradio](https://www.gradio.app) | Web interface |
+| [Streamlit](https://streamlit.io) | Web interface and hosting (Streamlit Community Cloud) |
 | [gTTS](https://gtts.readthedocs.io) | Text-to-speech |
-| Google Colab | Where I developed and ran the project |
+| Google Colab | Where I developed and tested the project |
 
 ## How it works
 
@@ -33,24 +39,18 @@ Upload a road image, set a confidence threshold, and the app draws a box around 
 
 ## Run it
 
+**Online:** use the [Live Demo](https://trafficsignin-r2cq934bq3rxk4b9fwetyq.streamlit.app/) above. No installation needed.
+
 **Locally**
 
 ```bash
-git clone https://github.com/Hedrine-Deborah/traffic-sign-detection.git
-cd traffic-sign-detection
+git clone https://github.com/Hedrine-Deborah/Trafficsign.in.git
+cd Trafficsign.in
 pip install -r requirements.txt
-python app.py
+streamlit run app.py
 ```
 
-Open the local link that Gradio prints. The model downloads automatically on the first run.
-
-**In Google Colab**
-
-```python
-!pip install -q ultralytics gradio gTTS
-```
-
-Then paste the contents of `app.py` into a cell, replace `demo.launch()` with `demo.launch(share=True)`, and run it. Open the public `gradio.live` link.
+Open the local link that Streamlit prints. The model downloads automatically on the first run.
 
 ## Results
 
@@ -84,10 +84,9 @@ The two failures: a speed bump was missed, and a crossroads sign (not one of the
 - Test on more and busier road images
 - Show "sign not recognised" for low-confidence detections
 - Add video and live camera input
-- Host the app on Hugging Face Spaces
 - Longer term: train or fine-tune a model on Indian traffic signs
 
 ## Credits
 
 - Pretrained model: [Nughm3/yolov8-traffic-signs](https://huggingface.co/Nughm3/yolov8-traffic-signs) on Hugging Face
-- [Ultralytics YOLOv8](https://docs.ultralytics.com), [Gradio](https://www.gradio.app), [gTTS](https://gtts.readthedocs.io)
+- [Ultralytics YOLOv8](https://docs.ultralytics.com), [Streamlit](https://streamlit.io), [gTTS](https://gtts.readthedocs.io)
